@@ -1,0 +1,16 @@
+name: Reproduce ALI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  simulation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node test.js && node audit.js
+      - run: node build.js && node ui-test.js
+      - run: node compare.js && node verify.js
+      - run: git diff --exit-code -- ALI_Demo.html results.csv holdout.csv
